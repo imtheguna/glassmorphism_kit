@@ -1,117 +1,124 @@
 import 'package:flutter/material.dart';
 import 'package:glassmorphism_kit/glassmorphism_kit.dart';
 
-void main() {
-  runApp(MyApp());
-}
+void main() => runApp(const MyApp());
+
+const _white = TextStyle(
+  color: Colors.white,
+  fontSize: 22,
+  fontWeight: FontWeight.bold,
+);
 
 class MyApp extends StatelessWidget {
-  // This widget is the root of your application.
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
-      home: WidgetDemo(),
+      title: 'glassmorphism_kit',
+      theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
+      home: const DemoHome(),
     );
   }
 }
 
-class WidgetDemo extends StatelessWidget {
+/// A scaffold with a GlassBar, GlassDrawer and a page of glass widgets.
+class DemoHome extends StatefulWidget {
+  const DemoHome({super.key});
+
+  @override
+  State<DemoHome> createState() => _DemoHomeState();
+}
+
+class _DemoHomeState extends State<DemoHome> {
+  int _taps = 0;
+
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        body: Container(
-          constraints: BoxConstraints.expand(),
-          decoration: BoxDecoration(
-              image: DecorationImage(
-                  image: AssetImage("assets/4.jpg"), fit: BoxFit.cover)),
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      drawerScrimColor: Colors.black12,
+      appBar: GlassBar(
+        color: Colors.white,
+        colorOpacity: 0.15,
+        border: Border(
+          bottom: BorderSide(color: Colors.white.withValues(alpha: 0.4)),
+        ),
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(Icons.menu, color: Colors.white),
+            onPressed: () => Scaffold.of(context).openDrawer(),
+          ),
+        ),
+        title: const Text('glassmorphism_kit', style: _white),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 16),
+            child: Icon(Icons.settings, color: Colors.white),
+          ),
+        ],
+      ),
+      drawer: GlassDrawer(
+        color: Colors.white,
+        colorOpacity: 0.1,
+        padding: const EdgeInsets.fromLTRB(16, 64, 16, 16),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('GlassDrawer', style: _white),
+            SizedBox(height: 16),
+            ListTile(
+              leading: Icon(Icons.home, color: Colors.white),
+              title: Text('Home', style: TextStyle(color: Colors.white)),
+            ),
+            ListTile(
+              leading: Icon(Icons.person, color: Colors.white),
+              title: Text('Profile', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        ),
+      ),
+      body: Container(
+        constraints: const BoxConstraints.expand(),
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/4.jpg'),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: SafeArea(
           child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: 24),
             child: Center(
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 20,
                 children: [
-                  SizedBox(
-                    height: 10,
-                  ),
-                  GlassContainer(
-                    alignment: Alignment.center,
-                    child: Text(
-                      'Container',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 25,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                  const _CreditCard(),
+                  const GlassCircle(
+                    radius: 140,
                     color: Colors.white,
                     colorOpacity: 0.1,
-                    blurStrengthX: 10,
-                    blurStrengthY: 10,
-                    borderRadius: BorderRadius.all(
-                      Radius.circular(
-                        15,
-                      ),
-                    ),
-                    width: 290,
-                    height: 180,
+                    child: Center(child: Text('Circle', style: _white)),
                   ),
-                  SizedBox(
-                    height: 10,
-                  ),
-                  GlassCircle(
-                    child: Center(
-                      child: Text(
-                        'Circle',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 25,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    height: 10,
-                  ),
-                  GlassCapsule(
+                  const GlassCapsule(
                     width: 300,
-                    child: Center(
-                      child: Text(
-                        'Capsule',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 25,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    height: 10,
-                  ),
-                  GlassBotton(
-                    alignment: Alignment.center,
                     height: 80,
-                    child: Text(
-                      'Tap Me',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    width: 200,
-                    onTap: () {},
-                    borderRadius: BorderRadius.circular(15),
+                    color: Colors.white,
+                    colorOpacity: 0.1,
+                    child: Center(child: Text('Capsule', style: _white)),
+                  ),
+                  GlassButton(
+                    width: 220,
+                    height: 64,
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: Colors.white.withOpacity(0.6),
+                      color: Colors.white.withValues(alpha: 0.6),
                     ),
-                  )
+                    onTap: () => setState(() => _taps++),
+                    child: Text('Tapped $_taps×', style: _white),
+                  ),
                 ],
               ),
             ),
@@ -122,179 +129,47 @@ class WidgetDemo extends StatelessWidget {
   }
 }
 
-class DrawerDemo extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    GlobalKey<ScaffoldState> _drawerKey = GlobalKey();
-    return SafeArea(
-      child: Scaffold(
-          key: _drawerKey,
-          drawer: GlassDrawer(
-            color: Colors.white,
-            colorOpacity: 0.1,
-            child: Padding(
-              padding: const EdgeInsets.all(13.0),
-              child: Center(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Hi',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 25,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      'GlassDrawer',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 25,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          body: Container(
-            constraints: BoxConstraints.expand(),
-            decoration: BoxDecoration(
-                image: DecorationImage(
-                    image: AssetImage("assets/1.jpg"), fit: BoxFit.cover)),
-            child: Stack(
-              children: [
-                GlassBar(
-                  actions: [
-                    Icon(
-                      Icons.settings,
-                      color: Colors.white,
-                    ),
-                    SizedBox(
-                      width: 10,
-                    )
-                  ],
-                  title: Text(
-                    'Home',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 25,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  colorOpacity: 0.2,
-                  color: Colors.white,
-                  leading: IconButton(
-                    icon: Icon(
-                      Icons.menu,
-                      color: Colors.white,
-                    ),
-                    onPressed: () {
-                      _drawerKey.currentState.openDrawer();
-                    },
-                  ),
-                  height: 55,
-                  blurStrengthY: 10,
-                  blurStrengthX: 10,
-                ),
-              ],
-            ),
-          )),
-    );
-  }
-}
+class _CreditCard extends StatelessWidget {
+  const _CreditCard();
 
-class DemoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        body: Container(
-          child: Stack(
-            children: [
-              Positioned(
-                top: 50,
-                left: 10,
-                child: GlassCircle(
-                  child: Text("Hi"),
-                  color: Colors.amber,
-                  colorOpacity: 1,
-                  radius: 100,
-                ),
-              ),
-              Positioned(
-                top: 250,
-                right: 5,
-                child: GlassCircle(
-                  child: Text("HI"),
-                  color: Colors.blue[900],
-                  colorOpacity: 1,
-                  radius: 90,
-                ),
-              ),
-              Positioned(
-                top: 110,
-                left: 30,
-                child: GlassContainer(
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        top: 55,
-                        left: 20,
-                        child: Text(
-                          '2525 1212 1111 0000',
-                          style: TextStyle(
-                            color: Colors.white.withOpacity(0.9),
-                            fontSize: 25,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        top: 90,
-                        left: 20,
-                        child: Text(
-                          '12/24',
-                          style: TextStyle(
-                            color: Colors.white.withOpacity(0.9),
-                            fontSize: 25,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        bottom: 30,
-                        right: 20,
-                        child: Text(
-                          'VISA',
-                          style: TextStyle(
-                            color: Colors.white.withOpacity(0.9),
-                            fontSize: 25,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  border: Border.all(
-                    color: Colors.white.withOpacity(0.6),
-                  ),
-                  height: 180,
-                  width: 300,
-                  color: Colors.white,
-                  blurStrengthY: 10,
-                  blurStrengthX: 10,
-                  colorOpacity: 0.2,
-                  borderRadius: BorderRadius.circular(15),
-                ),
-              )
-            ],
+    final text = TextStyle(
+      color: Colors.white.withValues(alpha: 0.9),
+      fontSize: 22,
+    );
+    return GlassContainer(
+      width: 320,
+      height: 190,
+      padding: const EdgeInsets.all(20),
+      color: Colors.white,
+      colorOpacity: 0.15,
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Colors.white.withValues(alpha: 0.25),
+          Colors.white.withValues(alpha: 0.02),
+        ],
+      ),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Spacer(),
+          Text('2525 1212 1111 0000', style: text),
+          const SizedBox(height: 8),
+          Text('12/29', style: text),
+          const Spacer(),
+          Align(
+            alignment: Alignment.bottomRight,
+            child: Text(
+              'VISA',
+              style: text.copyWith(fontWeight: FontWeight.bold),
+            ),
           ),
-          constraints: BoxConstraints.expand(),
-          decoration: BoxDecoration(
-              image: DecorationImage(
-                  image: AssetImage("assets/1.jpg"), fit: BoxFit.cover)),
-        ),
+        ],
       ),
     );
   }

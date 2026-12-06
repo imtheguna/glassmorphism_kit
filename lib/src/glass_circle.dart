@@ -1,56 +1,80 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
-///[GlassCircle] return Glass UI Circle
-class GlassCircle extends StatefulWidget {
-  final double? blurStrengthX;
-  final double? blurStrengthY;
-  final double? colorOpacity;
-  final Color color;
-  final double? radius;
-  final Widget child;
-  final BoxBorder? border;
+import 'glass_core.dart';
 
-  GlassCircle({
+/// A circular frosted-glass surface.
+///
+/// ```dart
+/// GlassCircle(
+///   radius: 120,
+///   color: Colors.white,
+///   child: const Center(child: Text('Circle')),
+/// )
+/// ```
+class GlassCircle extends StatelessWidget {
+  /// Creates a frosted-glass circle.
+  const GlassCircle({
+    super.key,
     required this.child,
     this.colorOpacity,
     this.border,
     this.radius,
+    this.gradient,
     this.blurStrengthX,
     this.blurStrengthY,
     this.color = Colors.transparent,
+    this.duration = kThemeChangeDuration,
   });
-  @override
-  _GlassButtonState createState() => _GlassButtonState();
-}
 
-class _GlassButtonState extends State<GlassCircle> {
+  /// Widget shown on top of the glass.
+  final Widget child;
+
+  /// Horizontal blur sigma. Defaults to 10.
+  final double? blurStrengthX;
+
+  /// Vertical blur sigma. Defaults to 10.
+  final double? blurStrengthY;
+
+  /// Opacity applied to [color], from 0 to 1. Defaults to 0.2.
+  final double? colorOpacity;
+
+  /// Tint colour. [Colors.transparent] gives a pure blur with no tint.
+  final Color color;
+
+  /// Optional gradient painted on top of the tint.
+  final Gradient? gradient;
+
+  /// The circle's **diameter** (width and height), in logical pixels.
+  ///
+  /// The name is kept for backwards compatibility. Defaults to half of the
+  /// screen's shortest side.
+  final double? radius;
+
+  /// Optional border, e.g. `Border.all(color: Colors.white54)`.
+  final BoxBorder? border;
+
+  /// Duration used to animate changes in size and colour.
+  final Duration duration;
+
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.all(Radius.circular(
-          widget.radius ?? MediaQuery.of(context).size.shortestSide / 2)),
+    final size = radius ?? MediaQuery.sizeOf(context).shortestSide / 2;
+    return ClipOval(
       child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: widget.blurStrengthX ?? 10,
-            sigmaY: widget.blurStrengthY ?? 10,
+        filter: glassFilter(blurStrengthX, blurStrengthY),
+        child: AnimatedContainer(
+          duration: duration,
+          height: size,
+          width: size,
+          decoration: BoxDecoration(
+            border: border,
+            color: glassTint(color, colorOpacity),
+            gradient: gradient,
+            shape: BoxShape.circle,
           ),
-          child: AnimatedContainer(
-            height:
-                widget.radius ?? MediaQuery.of(context).size.shortestSide / 2,
-            width:
-                widget.radius ?? MediaQuery.of(context).size.shortestSide / 2,
-            duration: kThemeChangeDuration,
-            decoration: BoxDecoration(
-              border: widget.border,
-              color: widget.color == Colors.transparent
-                  ? Colors.transparent
-                  : widget.color.withOpacity(widget.colorOpacity ?? 0.2),
-              shape: BoxShape.circle,
-            ),
-            child: widget.child,
-          )),
+          child: child,
+        ),
+      ),
     );
   }
 }

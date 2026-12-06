@@ -1,75 +1,134 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
-///[GlassBotton] return Glass UI Botton
-class GlassBotton extends StatefulWidget {
-  final double blurStrengthX;
-  final double blurStrengthY;
-  final double height;
-  final AlignmentGeometry alignment;
-  final double colorOpacity;
-  final double width;
-  final EdgeInsetsGeometry? padding;
-  final Color color;
-  final BorderRadius? borderRadius;
-  final Widget child;
-  final BoxBorder? border;
-  final Function onTap;
-  final Function? onDoubleTap;
-  final Function? onLongPress;
-  GlassBotton({
+import 'glass_core.dart';
+
+/// A tappable frosted-glass surface with an ink ripple.
+///
+/// ```dart
+/// GlassButton(
+///   width: 200,
+///   height: 60,
+///   color: Colors.white,
+///   borderRadius: BorderRadius.circular(15),
+///   onTap: () => print('tapped'),
+///   child: const Text('Tap me'),
+/// )
+/// ```
+class GlassButton extends StatelessWidget {
+  /// Creates a frosted-glass button.
+  const GlassButton({
+    super.key,
     required this.child,
-    this.alignment = Alignment.topLeft,
-    required this.onTap,
+    this.onTap,
     this.onDoubleTap,
     this.onLongPress,
+    this.alignment = Alignment.center,
     this.height = 50,
-    this.colorOpacity = 0.2,
+    this.width = 50,
+    this.colorOpacity = kGlassOpacity,
     this.border,
     this.borderRadius,
     this.padding,
-    this.width = 50,
-    this.blurStrengthX = 10,
-    this.blurStrengthY = 10,
+    this.gradient,
+    this.splashColor,
+    this.highlightColor,
+    this.blurStrengthX = kGlassBlur,
+    this.blurStrengthY = kGlassBlur,
     this.color = Colors.transparent,
   });
-  @override
-  _GlassContainerState createState() => _GlassContainerState();
-}
 
-class _GlassContainerState extends State<GlassBotton> {
+  /// Widget shown on top of the glass, typically a [Text] or [Icon].
+  final Widget child;
+
+  /// Called on tap. When this, [onDoubleTap] and [onLongPress] are all null
+  /// the button is disabled and shows no ripple.
+  final VoidCallback? onTap;
+
+  /// Called on double tap.
+  final VoidCallback? onDoubleTap;
+
+  /// Called on long press.
+  final VoidCallback? onLongPress;
+
+  /// Horizontal blur sigma. Defaults to 10.
+  final double blurStrengthX;
+
+  /// Vertical blur sigma. Defaults to 10.
+  final double blurStrengthY;
+
+  /// Height of the button. Pass `null` to size to [child].
+  final double? height;
+
+  /// Width of the button. Pass `null` to size to [child].
+  final double? width;
+
+  /// How [child] is aligned. Defaults to [Alignment.center].
+  final AlignmentGeometry alignment;
+
+  /// Opacity applied to [color], from 0 to 1. Defaults to 0.2.
+  final double colorOpacity;
+
+  /// Inner padding around [child].
+  final EdgeInsetsGeometry? padding;
+
+  /// Tint colour. [Colors.transparent] gives a pure blur with no tint.
+  final Color color;
+
+  /// Optional gradient painted on top of the tint.
+  final Gradient? gradient;
+
+  /// Corner radius; also clips the ripple. Defaults to square corners.
+  final BorderRadius? borderRadius;
+
+  /// Optional border, e.g. `Border.all(color: Colors.white54)`.
+  final BoxBorder? border;
+
+  /// Ripple colour. Defaults to the theme's splash colour.
+  final Color? splashColor;
+
+  /// Pressed highlight colour. Defaults to the theme's highlight colour.
+  final Color? highlightColor;
+
   @override
   Widget build(BuildContext context) {
+    final radius = borderRadius ?? BorderRadius.zero;
     return ClipRRect(
-      borderRadius:
-          widget.borderRadius ?? BorderRadius.all(Radius.circular(0.0)),
-      child: InkWell(
-        onTap: () => widget.onTap,
-        onDoubleTap: () => widget.onDoubleTap,
-        onLongPress: () => widget.onLongPress,
-        child: BackdropFilter(
-            filter: ImageFilter.blur(
-              sigmaX: widget.blurStrengthX,
-              sigmaY: widget.blurStrengthY,
+      borderRadius: radius,
+      child: BackdropFilter(
+        filter: glassFilter(blurStrengthX, blurStrengthY),
+        // A transparent Material lets the ripple paint above the tint
+        // without requiring a Material ancestor from the caller.
+        child: Material(
+          type: MaterialType.transparency,
+          child: Ink(
+            height: height,
+            width: width,
+            decoration: BoxDecoration(
+              color: glassTint(color, colorOpacity),
+              gradient: gradient,
+              borderRadius: radius,
+              border: border,
             ),
-            child: AnimatedContainer(
-              duration: kThemeChangeDuration,
-              alignment: widget.alignment,
-              padding: widget.padding,
-              decoration: BoxDecoration(
-                color: widget.color == Colors.transparent
-                    ? Colors.transparent
-                    : widget.color.withOpacity(widget.colorOpacity),
-                borderRadius: widget.borderRadius,
-                border: widget.border ??
-                    Border.all(width: 0.0, color: Colors.transparent),
+            child: InkWell(
+              onTap: onTap,
+              onDoubleTap: onDoubleTap,
+              onLongPress: onLongPress,
+              borderRadius: radius,
+              splashColor: splashColor,
+              highlightColor: highlightColor,
+              child: Container(
+                alignment: alignment,
+                padding: padding,
+                child: child,
               ),
-              child: widget.child,
-              height: widget.height,
-              width: widget.width,
-            )),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
+
+/// Misspelled original name of [GlassButton], kept so existing code compiles.
+@Deprecated('Use GlassButton instead. Will be removed in 2.0.0.')
+typedef GlassBotton = GlassButton;

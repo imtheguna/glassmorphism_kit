@@ -1,59 +1,90 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
-///[GlassCapsule] return Glass UI Capsule
-class GlassCapsule extends StatefulWidget {
-  final double? blurStrengthX;
-  final double? blurStrengthY;
-  final double? colorOpacity;
-  final Color color;
-  final double? height;
-  final double? width;
-  final Widget child;
-  final BoxBorder? border;
+import 'glass_core.dart';
 
-  GlassCapsule({
+/// A pill-shaped (stadium) frosted-glass surface.
+///
+/// ```dart
+/// GlassCapsule(
+///   width: 300,
+///   color: Colors.white,
+///   child: const Center(child: Text('Capsule')),
+/// )
+/// ```
+class GlassCapsule extends StatelessWidget {
+  /// Creates a frosted-glass capsule.
+  const GlassCapsule({
+    super.key,
     required this.child,
     this.colorOpacity,
     this.border,
     this.height,
     this.width,
+    this.padding,
+    this.gradient,
     this.blurStrengthX,
     this.blurStrengthY,
     this.color = Colors.transparent,
+    this.duration = kThemeChangeDuration,
   });
-  @override
-  _GlassCapsuleState createState() => _GlassCapsuleState();
-}
 
-class _GlassCapsuleState extends State<GlassCapsule> {
+  /// Widget shown on top of the glass.
+  final Widget child;
+
+  /// Horizontal blur sigma. Defaults to 10.
+  final double? blurStrengthX;
+
+  /// Vertical blur sigma. Defaults to 10.
+  final double? blurStrengthY;
+
+  /// Opacity applied to [color], from 0 to 1. Defaults to 0.2.
+  final double? colorOpacity;
+
+  /// Tint colour. [Colors.transparent] gives a pure blur with no tint.
+  final Color color;
+
+  /// Optional gradient painted on top of the tint.
+  final Gradient? gradient;
+
+  /// Height. Defaults to a quarter of the screen's shortest side.
+  final double? height;
+
+  /// Width. Defaults to the screen's shortest side.
+  final double? width;
+
+  /// Inner padding around [child].
+  final EdgeInsetsGeometry? padding;
+
+  /// Optional border, e.g. `Border.all(color: Colors.white54)`.
+  final BoxBorder? border;
+
+  /// Duration used to animate changes in size and colour.
+  final Duration duration;
+
+  // Any radius at least half the shortest side yields a perfect stadium.
+  static const _pill = BorderRadius.all(Radius.circular(10000));
+
   @override
   Widget build(BuildContext context) {
+    final shortestSide = MediaQuery.sizeOf(context).shortestSide;
     return ClipRRect(
-      borderRadius:
-          BorderRadius.circular(MediaQuery.of(context).size.shortestSide / 2),
+      borderRadius: _pill,
       child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: widget.blurStrengthX ?? 10,
-            sigmaY: widget.blurStrengthY ?? 10,
+        filter: glassFilter(blurStrengthX, blurStrengthY),
+        child: AnimatedContainer(
+          duration: duration,
+          height: height ?? shortestSide / 4,
+          width: width ?? shortestSide,
+          padding: padding,
+          decoration: BoxDecoration(
+            borderRadius: _pill,
+            border: border,
+            color: glassTint(color, colorOpacity),
+            gradient: gradient,
           ),
-          child: AnimatedContainer(
-            height:
-                widget.height ?? MediaQuery.of(context).size.shortestSide / 4,
-            width: widget.width ?? MediaQuery.of(context).size.shortestSide,
-            duration: kThemeChangeDuration,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(
-                  MediaQuery.of(context).size.shortestSide / 2),
-              border: widget.border,
-              color: widget.color == Colors.transparent
-                  ? Colors.transparent
-                  : widget.color.withOpacity(widget.colorOpacity ?? 0.2),
-              shape: BoxShape.rectangle,
-            ),
-            child: widget.child,
-          )),
+          child: child,
+        ),
+      ),
     );
   }
 }
