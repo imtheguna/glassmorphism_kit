@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glassmorphism_kit/glassmorphism_kit.dart';
 
@@ -108,6 +109,62 @@ void main() {
 
       await tester.tap(find.text('old'));
       expect(taps, 1);
+    });
+  });
+
+  group('GlassButton (keyboard & state)', () {
+    testWidgets('Enter and Space activate a focused button', (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(_app(GlassButton(
+        width: 100,
+        autofocus: true,
+        onTap: () => taps++,
+        child: const Text('kb'),
+      )));
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(taps, 1);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(taps, 2);
+    });
+
+    testWidgets('disabled button ignores taps and reports disabled',
+        (tester) async {
+      await tester.pumpWidget(_app(const GlassButton(
+        width: 100,
+        child: Text('off'),
+      )));
+
+      await tester.tap(find.text('off'));
+      expect(
+        tester.getSemantics(find.byType(GlassButton)),
+        isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
+      );
+    });
+
+    testWidgets('shows pressed overlay while held', (tester) async {
+      await tester.pumpWidget(_app(GlassButton(
+        width: 100,
+        highlightColor: const Color(0x55FF0000),
+        onTap: () {},
+        child: const Text('hold'),
+      )));
+
+      BoxDecoration? fg() => tester
+          .widget<Container>(find.descendant(
+              of: find.byType(GlassButton), matching: find.byType(Container)))
+          .foregroundDecoration as BoxDecoration?;
+
+      expect(fg()!.color, isNull);
+      final gesture =
+          await tester.startGesture(tester.getCenter(find.text('hold')));
+      await tester.pump();
+      expect(fg()!.color, const Color(0x55FF0000));
+      await gesture.up();
+      await tester.pump();
+      expect(fg()!.color, isNull);
     });
   });
 

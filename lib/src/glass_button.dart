@@ -1,8 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'glass_core.dart';
 
-/// A tappable frosted-glass surface with an ink ripple.
+/// A tappable frosted-glass surface that brightens while pressed.
+///
+/// Built only on `package:flutter/widgets.dart`, so it needs no `Material`
+/// ancestor and works in Material, Cupertino or plain `WidgetsApp` apps. It
+/// supports mouse hover cursors and keyboard activation (Enter / Space).
 ///
 /// ```dart
 /// GlassButton(
@@ -14,7 +18,7 @@ import 'glass_core.dart';
 ///   child: const Text('Tap me'),
 /// )
 /// ```
-class GlassButton extends StatelessWidget {
+class GlassButton extends StatefulWidget {
   /// Creates a frosted-glass button.
   const GlassButton({
     super.key,
@@ -34,14 +38,17 @@ class GlassButton extends StatelessWidget {
     this.highlightColor,
     this.blurStrengthX = kGlassBlur,
     this.blurStrengthY = kGlassBlur,
-    this.color = Colors.transparent,
+    this.color = kGlassTransparent,
+    this.semanticLabel,
+    this.focusNode,
+    this.autofocus = false,
   });
 
   /// Widget shown on top of the glass, typically a [Text] or [Icon].
   final Widget child;
 
-  /// Called on tap. When this, [onDoubleTap] and [onLongPress] are all null
-  /// the button is disabled and shows no ripple.
+  /// Called on tap, and on Enter / Space when focused. When this,
+  /// [onDoubleTap] and [onLongPress] are all null the button is disabled.
   final VoidCallback? onTap;
 
   /// Called on double tap.
@@ -71,55 +78,107 @@ class GlassButton extends StatelessWidget {
   /// Inner padding around [child].
   final EdgeInsetsGeometry? padding;
 
-  /// Tint colour. [Colors.transparent] gives a pure blur with no tint.
+  /// Tint colour. `Colors.transparent` gives a pure blur with no tint.
   final Color color;
 
   /// Optional gradient painted on top of the tint.
   final Gradient? gradient;
 
-  /// Corner radius; also clips the ripple. Defaults to square corners.
+  /// Corner radius. Defaults to square corners.
   final BorderRadius? borderRadius;
 
   /// Optional border, e.g. `Border.all(color: Colors.white54)`.
   final BoxBorder? border;
 
-  /// Ripple colour. Defaults to the theme's splash colour.
+  /// Overlay colour while pressed, used when [highlightColor] is null.
   final Color? splashColor;
 
-  /// Pressed highlight colour. Defaults to the theme's highlight colour.
+  /// Overlay colour while pressed. Defaults to translucent white.
   final Color? highlightColor;
+
+  /// Label announced by screen readers, if [child] has no text of its own.
+  final String? semanticLabel;
+
+  /// Optional focus node, for controlling keyboard focus.
+  final FocusNode? focusNode;
+
+  /// Whether the button requests focus when first built.
+  final bool autofocus;
+
+  @override
+  State<GlassButton> createState() => _GlassButtonState();
+}
+
+class _GlassButtonState extends State<GlassButton> {
+  static const _defaultPressed = Color(0x33FFFFFF);
+
+  bool _pressed = false;
+  bool _focused = false;
+
+  bool get _enabled =>
+      widget.onTap != null ||
+      widget.onDoubleTap != null ||
+      widget.onLongPress != null;
+
+  void _setPressed(bool value) {
+    if (_pressed != value && mounted) setState(() => _pressed = value);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final radius = borderRadius ?? BorderRadius.zero;
-    return ClipRRect(
-      borderRadius: radius,
-      child: BackdropFilter(
-        filter: glassFilter(blurStrengthX, blurStrengthY),
-        // A transparent Material lets the ripple paint above the tint
-        // without requiring a Material ancestor from the caller.
-        child: Material(
-          type: MaterialType.transparency,
-          child: Ink(
-            height: height,
-            width: width,
-            decoration: BoxDecoration(
-              color: glassTint(color, colorOpacity),
-              gradient: gradient,
-              borderRadius: radius,
-              border: border,
-            ),
-            child: InkWell(
-              onTap: onTap,
-              onDoubleTap: onDoubleTap,
-              onLongPress: onLongPress,
-              borderRadius: radius,
-              splashColor: splashColor,
-              highlightColor: highlightColor,
+    final w = widget;
+    final radius = w.borderRadius ?? BorderRadius.zero;
+    final overlay = w.highlightColor ?? w.splashColor ?? _defaultPressed;
+    final showOverlay = _enabled && (_pressed || _focused);
+
+    return Semantics(
+      button: true,
+      enabled: _enabled,
+      label: w.semanticLabel,
+      child: FocusableActionDetector(
+        enabled: _enabled,
+        focusNode: w.focusNode,
+        autofocus: w.autofocus,
+        mouseCursor: _enabled ? SystemMouseCursors.click : MouseCursor.defer,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {
+          // Space/Enter on most platforms; on web Enter sends
+          // ButtonActivateIntent instead.
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) => w.onTap?.call(),
+          ),
+          ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+            onInvoke: (_) => w.onTap?.call(),
+          ),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: w.onTap,
+          onDoubleTap: w.onDoubleTap,
+          onLongPress: w.onLongPress,
+          onTapDown: _enabled ? (_) => _setPressed(true) : null,
+          onTapUp: _enabled ? (_) => _setPressed(false) : null,
+          onTapCancel: _enabled ? () => _setPressed(false) : null,
+          child: ClipRRect(
+            borderRadius: radius,
+            child: BackdropFilter(
+              filter: glassFilter(w.blurStrengthX, w.blurStrengthY),
               child: Container(
-                alignment: alignment,
-                padding: padding,
-                child: child,
+                height: w.height,
+                width: w.width,
+                decoration: BoxDecoration(
+                  color: glassTint(w.color, w.colorOpacity),
+                  gradient: w.gradient,
+                  borderRadius: radius,
+                  border: w.border,
+                ),
+                foregroundDecoration: BoxDecoration(
+                  borderRadius: radius,
+                  color: showOverlay ? overlay : null,
+                ),
+                alignment: w.alignment,
+                padding: w.padding,
+                child: w.child,
               ),
             ),
           ),

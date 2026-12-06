@@ -2,7 +2,7 @@
 
 [![pub package](https://img.shields.io/pub/v/glassmorphism_kit.svg)](https://pub.dev/packages/glassmorphism_kit)
 
-Frosted-glass (glassmorphism) widgets for Flutter. The package has no dependencies and works on iOS, Android, web and desktop.
+Frosted-glass (glassmorphism) widgets for Flutter. The package has no dependencies and uses only `package:flutter/widgets.dart`, so it works in Material, Cupertino or plain `WidgetsApp` apps on iOS, Android, web and desktop.
 
 GlassWidget             |  GlassCard Demo
 :-------------------------:|:-------------------------:
@@ -19,7 +19,7 @@ GlassBar             |  GlassDrawer
 | `GlassContainer` | Rectangle with optional rounded corners, border, gradient and shadow |
 | `GlassCircle` | Circle |
 | `GlassCapsule` | Pill / stadium shape |
-| `GlassButton` | Tappable glass with ink ripple (tap, double tap, long press) |
+| `GlassButton` | Tappable glass with pressed highlight, hover cursor and keyboard support |
 | `GlassBar` | App bar. Pass it to `Scaffold.appBar` |
 | `GlassDrawer` | Drawer. Pass it to `Scaffold.drawer` |
 
@@ -35,7 +35,7 @@ Every widget accepts these options:
 
 ```yaml
 dependencies:
-  glassmorphism_kit: ^1.0.0
+  glassmorphism_kit: ^1.0.1
 ```
 
 ```dart
@@ -100,7 +100,7 @@ GlassButton(
 )
 ```
 
-The button is disabled when `onTap`, `onDoubleTap` and `onLongPress` are all null.
+The button is disabled when `onTap`, `onDoubleTap` and `onLongPress` are all null. `highlightColor` sets the pressed highlight colour.
 
 ## GlassBar and GlassDrawer
 

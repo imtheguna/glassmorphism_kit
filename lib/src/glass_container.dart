@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'glass_core.dart';
 
@@ -36,8 +36,8 @@ class GlassContainer extends StatelessWidget {
     this.boxShadow,
     this.blurStrengthX,
     this.blurStrengthY,
-    this.color = Colors.transparent,
-    this.duration = kThemeChangeDuration,
+    this.color = kGlassTransparent,
+    this.duration = kGlassAnimationDuration,
   });
 
   /// Widget shown on top of the glass.
@@ -67,7 +67,7 @@ class GlassContainer extends StatelessWidget {
   /// Outer margin around the surface.
   final EdgeInsetsGeometry? margin;
 
-  /// Tint colour. [Colors.transparent] gives a pure blur with no tint.
+  /// Tint colour. `Colors.transparent` gives a pure blur with no tint.
   final Color color;
 
   /// Optional gradient painted on top of the tint, e.g. a white-to-clear

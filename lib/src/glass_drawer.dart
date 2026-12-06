@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'glass_core.dart';
 
-/// A frosted-glass drawer, for use as [Scaffold.drawer] or
-/// [Scaffold.endDrawer].
+/// A frosted-glass drawer, for use as `Scaffold.drawer` or
+/// `Scaffold.endDrawer`.
 ///
 /// ```dart
 /// Scaffold(
@@ -28,7 +28,7 @@ class GlassDrawer extends StatelessWidget {
     this.border,
     this.blurStrengthX,
     this.blurStrengthY,
-    this.color = Colors.transparent,
+    this.color = kGlassTransparent,
     this.semanticLabel,
   });
 
@@ -50,7 +50,7 @@ class GlassDrawer extends StatelessWidget {
   /// Inner padding around [child].
   final EdgeInsetsGeometry? padding;
 
-  /// Tint colour. [Colors.transparent] gives a pure blur with no tint.
+  /// Tint colour. `Colors.transparent` gives a pure blur with no tint.
   final Color color;
 
   /// Optional gradient painted on top of the tint.
@@ -62,19 +62,17 @@ class GlassDrawer extends StatelessWidget {
   /// Drawer width. Defaults to 74% of the screen width.
   final double? width;
 
-  /// Label announced by screen readers. Defaults to the localized
-  /// "Navigation menu" label.
+  /// Label announced by screen readers when the drawer opens, e.g.
+  /// `'Navigation menu'`.
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
-    final label =
-        semanticLabel ?? MaterialLocalizations.of(context).drawerLabel;
     return Semantics(
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: label,
+      label: semanticLabel,
       child: ClipRect(
         child: BackdropFilter(
           filter: glassFilter(blurStrengthX, blurStrengthY),

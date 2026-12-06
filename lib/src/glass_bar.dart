@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'glass_core.dart';
 
 /// A frosted-glass app bar.
 ///
 /// Implements [PreferredSizeWidget], so it can be passed straight to
-/// [Scaffold.appBar]. Set `extendBodyBehindAppBar: true` on the scaffold so the
+/// `Scaffold.appBar`. Set `extendBodyBehindAppBar: true` on the scaffold so the
 /// body scrolls behind the bar and the blur has something to show:
 ///
 /// ```dart
@@ -19,7 +19,7 @@ import 'glass_core.dart';
 /// )
 /// ```
 ///
-/// It also still works as the first child of a [Stack].
+/// It also still works as the first child of a `Stack`.
 ///
 /// The bar pads itself below the status bar; [height] is the height of the
 /// toolbar area, not counting that padding.
@@ -47,10 +47,10 @@ class GlassBar extends StatelessWidget implements PreferredSizeWidget {
   /// Primary content, typically a [Text].
   final Widget title;
 
-  /// Widget before the title, typically a menu or back [IconButton].
+  /// Widget before the title, typically a menu or back `IconButton`.
   final Widget? leading;
 
-  /// Widgets after the title, typically [IconButton]s.
+  /// Widgets after the title, typically `IconButton`s.
   final List<Widget>? actions;
 
   /// Tint colour. `null` gives a pure blur with no tint.
@@ -102,9 +102,8 @@ class GlassBar extends StatelessWidget implements PreferredSizeWidget {
               border: border,
             ),
             child: NavigationToolbar(
-              leading: leading == null
-                  ? null
-                  : SizedBox(width: kToolbarHeight, child: leading),
+              leading:
+                  leading == null ? null : SizedBox(width: 56, child: leading),
               middle: titleWidget,
               trailing: actions == null || actions!.isEmpty
                   ? null

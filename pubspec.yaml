@@ -1,6 +1,6 @@
 name: glassmorphism_kit
 description: Frosted-glass (glassmorphism) widgets for Flutter — container, circle, capsule, button, app bar and drawer. Works on iOS, Android, web and desktop.
-version: 1.0.0
+version: 1.0.1
 homepage: https://github.com/imtheguna/glassmorphism_kit
 repository: https://github.com/imtheguna/glassmorphism_kit
 issue_tracker: https://github.com/imtheguna/glassmorphism_kit/issues

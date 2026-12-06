@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'glass_core.dart';
 
@@ -24,8 +24,8 @@ class GlassCapsule extends StatelessWidget {
     this.gradient,
     this.blurStrengthX,
     this.blurStrengthY,
-    this.color = Colors.transparent,
-    this.duration = kThemeChangeDuration,
+    this.color = kGlassTransparent,
+    this.duration = kGlassAnimationDuration,
   });
 
   /// Widget shown on top of the glass.
@@ -40,7 +40,7 @@ class GlassCapsule extends StatelessWidget {
   /// Opacity applied to [color], from 0 to 1. Defaults to 0.2.
   final double? colorOpacity;
 
-  /// Tint colour. [Colors.transparent] gives a pure blur with no tint.
+  /// Tint colour. `Colors.transparent` gives a pure blur with no tint.
   final Color color;
 
   /// Optional gradient painted on top of the tint.

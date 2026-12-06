@@ -1,3 +1,10 @@
+## 1.0.1
+
+* The library now imports only `package:flutter/widgets.dart`. This removes the `material.dart` deprecation warnings (Flutter 3.47+) that cost 10 pub points. It still works on Flutter 3.27+, and in Material, Cupertino or plain `WidgetsApp` apps.
+* `GlassButton` no longer uses Material ink. Its tap feedback is now a pressed highlight. `highlightColor` sets the highlight colour, with `splashColor` as a fallback.
+* `GlassButton` gets a click cursor on hover, keyboard activation (Enter / Space, including on web), and new `focusNode`, `autofocus` and `semanticLabel` options.
+* `GlassDrawer` no longer reads `MaterialLocalizations`. To have screen readers announce it, set `semanticLabel`.
+
 ## 1.0.0
 
 **Dart 3 / modern Flutter support.** Requires Dart 3.6+ and Flutter 3.27+.
